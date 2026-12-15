@@ -468,7 +468,6 @@
                   id="payment-receipt"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  capture="environment"
                   aria-describedby="receipt-help"
                   (change)="handlePaymentReceiptChange($event)"
                 />
@@ -480,7 +479,9 @@
             </div>
             @if (whatsappShareStarted()) {
             <div class="whatsapp-followup">
-              <p>En WhatsApp, adjunta la captura si no se agregó automáticamente y confirma el envío.</p>
+              <p>
+                Se abrió el chat directo de Take. Adjunta la imagen desde Galería o Archivos y confirma el envío.
+              </p>
               <a [href]="getWhatsAppLink()" target="_blank" rel="noopener noreferrer">Volver a abrir el chat</a>
             </div>
             }
@@ -697,9 +698,9 @@
             (click)="sharePaymentProof()"
           >
             @if (isSharingPayment()) {
-            <ion-spinner name="crescent"></ion-spinner><span>Abriendo WhatsApp...</span>
+            <ion-spinner name="crescent"></ion-spinner><span>Abriendo chat de Take...</span>
             } @else {
-            <span>Compartir comprobante por WhatsApp</span>
+            <span>Abrir WhatsApp de Take</span>
             <ion-icon slot="end" name="logo-whatsapp"></ion-icon>
             }
           </ion-button>

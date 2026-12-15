@@ -336,27 +336,10 @@ export class HomePage implements OnInit {
 
     this.isSharingPayment.set(true);
     try {
-      const shareData: ShareData = {
-        title: `Comprobante de pago - Pedido ${order.id}`,
-        text: this.getWhatsAppPaymentMessage(order, reference),
-        files: [file],
-      };
-
-      if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
-        await navigator.share(shareData);
-        this.whatsappShareStarted.set(true);
-        await this.showToast('Selecciona WhatsApp y confirma el envío de la captura.', 'success');
-      } else {
-        this.openWhatsAppChat(order, reference);
-        await this.showToast('Adjunta la captura en WhatsApp y confirma el envío.', 'warning');
-      }
-    } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        await this.showToast('Compartir se canceló. El comprobante no fue enviado.', 'warning');
-      } else {
-        this.openWhatsAppChat(order, reference);
-        await this.showToast('Adjunta la captura en WhatsApp y confirma el envío.', 'warning');
-      }
+      this.openWhatsAppChat(order, reference);
+      await this.showToast('Chat de Take abierto. Adjunta la imagen y confirma el envío en WhatsApp.', 'success');
+    } catch {
+      await this.showToast('No se pudo abrir WhatsApp. Usa el enlace para volver a abrir el chat.', 'warning');
     } finally {
       this.isSharingPayment.set(false);
     }
