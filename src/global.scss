@@ -1,37 +1,115 @@
-/*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
- */
-
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
-
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
-
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
-
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+:root {
+  color-scheme: dark;
+  --ion-color-primary: #3b82f6;
+  --ion-color-primary-rgb: 59, 130, 246;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3473dd;
+  --ion-color-primary-tint: #4e8ff7;
+  --ion-color-secondary: #f59e42;
+  --ion-color-secondary-rgb: 245, 158, 66;
+  --ion-color-secondary-contrast: #fff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #d88b3a;
+  --ion-color-secondary-tint: #f6a855;
+  --ion-color-success: #22c55e;
+  --ion-color-success-rgb: 34, 197, 94;
+  --ion-color-success-contrast: #fff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1ead53;
+  --ion-color-success-tint: #38cb6e;
+  --ion-color-warning: #fbbf24;
+  --ion-color-warning-rgb: 251, 191, 36;
+  --ion-color-warning-contrast: #000;
+  --ion-color-warning-contrast-rgb: 0, 0, 0;
+  --ion-color-warning-shade: #dda820;
+  --ion-color-warning-tint: #fbc53a;
+  --ion-color-danger: #ef4444;
+  --ion-color-danger-rgb: 239, 68, 68;
+  --ion-color-danger-contrast: #fff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #d23c3c;
+  --ion-color-danger-tint: #f15757;
+  --ion-background-color: #090c1c;
+  --ion-background-color-rgb: 9, 12, 28;
+  --ion-text-color: #f1f5f9;
+  --ion-text-color-rgb: 241, 245, 249;
+  --take-surface: #151936;
+  --take-surface-elevated: #1c2247;
+  --gradient-primary: linear-gradient(135deg, #3b82f6, #2563eb);
+  --gradient-primary-hover: linear-gradient(135deg, #2563eb, #1d4ed8);
+  --gradient-success: linear-gradient(135deg, #22c55e, #16a34a);
+  --neo-shadow-raised-sm: 3px 3px 8px rgba(0, 0, 0, 0.28), -3px -3px 8px rgba(130, 145, 255, 0.06);
+  --neo-shadow-raised: 6px 6px 14px rgba(0, 0, 0, 0.36), -6px -6px 14px rgba(130, 145, 255, 0.07);
+  --neo-shadow-raised-lg: 10px 10px 24px rgba(0, 0, 0, 0.44), -10px -10px 24px rgba(130, 145, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --transition-fast: 0.2s ease;
+}
+
+body,
+.ion-page {
+  color: var(--ion-text-color);
+  background:
+    radial-gradient(circle at 95% 0, rgba(59, 130, 246, 0.14), transparent 42%),
+    radial-gradient(circle at 0 100%, rgba(245, 158, 66, 0.08), transparent 42%), var(--ion-background-color);
+}
+
+ion-content {
+  --background: transparent;
+}
+
+ion-header {
+  z-index: 20;
+}
+
+ion-toolbar {
+  --background: rgba(15, 20, 48, 0.9);
+  --color: #fff;
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(14px);
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 600;
+}
+
+ion-modal {
+  --background: rgba(9, 12, 28, 0.94);
+  --backdrop-opacity: 0.78;
+}
+
+ion-modal::part(content) {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: var(--take-surface);
+  box-shadow: var(--neo-shadow-raised-lg);
+}
+
+@media (max-width: 680px) {
+  ion-modal {
+    --height: 94%;
+    --border-radius: 20px 20px 0 0;
+    align-items: end;
+  }
+}
+
+ion-modal.image-viewer-modal {
+  --width: min(96vw, 1120px);
+  --height: min(92vh, 860px);
+  --border-radius: 20px;
+  --backdrop-opacity: 0.9;
+  align-items: center;
+}

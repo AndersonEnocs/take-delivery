@@ -1,21 +1,536 @@
-<ion-header [translucent]="true">
+<ion-header class="app-header">
   <ion-toolbar>
-    <ion-title> Blank </ion-title>
+    <div class="brand-header" slot="start">
+      <img class="brand-logo" src="assets/brand/take-market-logo.jpg" width="688" height="715" alt="" />
+      <span>
+        <span class="brand-title">{{ storeName }}</span>
+        <span class="brand-subtitle">{{ branchName }}</span>
+      </span>
+    </div>
+    <ion-buttons slot="end">
+      <ion-button
+        class="header-cart"
+        aria-label="Abrir carrito"
+        [disabled]="delivery.totalItemsCount() === 0"
+        (click)="isCartOpen.set(true)"
+      >
+        <ion-icon slot="start" name="bag-handle-outline"></ion-icon>
+        <span>Carrito</span>
+        @if (delivery.totalItemsCount() > 0) {
+        <ion-badge class="cart-count-badge">{{ delivery.totalItemsCount() }}</ion-badge>
+        }
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content pullingText="Desliza para actualizar" refreshingText="Actualizando catálogo...">
+    </ion-refresher-content>
+  </ion-refresher>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
-  </div>
+  <main class="page-container">
+    <section class="hero-card" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="hero-pill"
+          ><ion-icon name="sparkles-outline"></ion-icon> Tu mercado, rápido, fácil y confiable</span
+        >
+        <h1 id="hero-title" class="hero-title">Tu mercado favorito,<br /><span>ahora hasta tu casa.</span></h1>
+        <p class="hero-description">
+          Haz tu compra en {{ storeName }} sin salir de casa. Explora la vitrina, arma tu pedido y recibe atención
+          directa de nuestra sucursal en Miranda.
+        </p>
+        <div class="hero-actions">
+          <ion-button class="hero-cta" (click)="scrollToCatalog()">
+            Comprar ahora <ion-icon slot="end" name="navigate-outline"></ion-icon>
+          </ion-button>
+          <a
+            class="hero-location-tag"
+            [href]="branchLocationUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="'Abrir ubicación de ' + branchName + ' en Google Maps'"
+          >
+            <ion-icon name="location-outline"></ion-icon>
+            {{ branchAddress }}
+          </a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <img
+          class="hero-image"
+          src="assets/brand/take-market-delivery-illustration.jpeg"
+          width="768"
+          height="768"
+          alt="Ilustración de la tienda Take Market y su servicio de compras a domicilio"
+          fetchpriority="high"
+        />
+        <figcaption class="hero-image-caption">
+          <ion-icon name="bag-handle-outline"></ion-icon>
+          <span>Take Market Miranda</span>
+        </figcaption>
+      </figure>
+      <div class="hero-perks">
+        <span class="perk-item"><ion-icon name="shield-checkmark-outline"></ion-icon> Reserva segura</span>
+        <span class="perk-item"><ion-icon name="checkmark-circle-outline"></ion-icon> Stock actualizado</span>
+        <span class="perk-item"><ion-icon name="receipt-outline"></ion-icon> Total confirmado al pedir</span>
+      </div>
+    </section>
+
+    @if (delivery.lastOrder(); as order) {
+    <section class="order-confirmation-card" aria-live="polite">
+      <div class="confirm-header">
+        <span class="confirm-icon"><ion-icon name="checkmark-circle-outline"></ion-icon></span>
+        <div>
+          <h2>¡Pedido recibido!</h2>
+          <p>{{ getStatusLabel(order.status) }} · Pedido #{{ order.id }}</p>
+        </div>
+      </div>
+      <div class="confirmation-items">
+        @for (item of order.items; track item.productId) {
+        <span>{{ item.quantity }} × {{ item.name }}</span>
+        }
+      </div>
+      <div class="confirm-totals">
+        <div><span>Total en USD</span><strong>${{ order.totalUsd | number: '1.2-2' }}</strong></div>
+        <div><span>Total en bolívares</span><strong>Bs. {{ order.totalVes | number: '1.2-2' }}</strong></div>
+      </div>
+    </section>
+    }
+
+    <section class="branch-showcase" aria-labelledby="branch-title">
+      <div class="branch-copy">
+        <span class="eyebrow">Estamos cerca de ti</span>
+        <h2 id="branch-title">Conoce nuestra sucursal</h2>
+        <p class="branch-name">{{ branchName }}</p>
+        <p class="branch-address">
+          <ion-icon name="location-outline"></ion-icon>
+          {{ branchAddress }}
+        </p>
+        <a
+          class="branch-map-link"
+          [href]="branchLocationUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="'Abrir ubicación de ' + branchName + ' en Google Maps'"
+        >
+          <ion-icon name="navigate-outline"></ion-icon>
+          Abrir ubicación en Google Maps
+        </a>
+        <span class="branch-tagline">Tu mercado, rápido, fácil y confiable.</span>
+      </div>
+      <div class="branch-gallery">
+        <figure class="branch-photo branch-photo-main">
+          <button
+            type="button"
+            class="branch-photo-trigger"
+            aria-label="Ampliar foto: Nuestra tienda en Miranda"
+            (click)="
+              openStoreImage({
+                src: 'assets/brand/take-market-store-plaza-bolivar.jpeg',
+                alt: 'Fachada de Take Market cerca de la Plaza Bolívar de Miranda',
+                title: 'Nuestra tienda · Miranda'
+              })
+            "
+          >
+            <img
+              src="assets/brand/take-market-store-plaza-bolivar.jpeg"
+              width="1365"
+              height="768"
+              alt="Fachada de Take Market cerca de la Plaza Bolívar de Miranda"
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
+          <figcaption><ion-icon name="storefront-outline"></ion-icon> Nuestra tienda</figcaption>
+        </figure>
+        <figure class="branch-photo branch-photo-detail">
+          <button
+            type="button"
+            class="branch-photo-trigger"
+            aria-label="Ampliar foto: Entrada de Take Market Miranda"
+            (click)="
+              openStoreImage({
+                src: 'assets/brand/take-market-store-miranda.jpeg',
+                alt: 'Entrada y letrero de Take Market Miranda',
+                title: 'Take Market Miranda'
+              })
+            "
+          >
+            <img
+              src="assets/brand/take-market-store-miranda.jpeg"
+              width="1365"
+              height="768"
+              alt="Entrada y letrero de Take Market Miranda"
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
+          <figcaption>Take Market Miranda</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="catalog-section" class="catalog-section" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Vitrina Take</span>
+          <h2 id="catalog-title">Encuentra tus favoritos</h2>
+        </div>
+        <span class="items-counter">{{ filteredCatalog().length }} productos</span>
+      </div>
+
+      <div class="catalog-controls">
+        <ion-searchbar
+          aria-label="Buscar productos"
+          placeholder="Busca un producto o código de barras"
+          [debounce]="100"
+          (ionInput)="searchTerm.set($event.detail.value ?? '')"
+        ></ion-searchbar>
+        <div class="filter-chips" role="group" aria-label="Filtrar productos">
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active-chip]="selectedFilter() === 'ALL'"
+            [attr.aria-pressed]="selectedFilter() === 'ALL'"
+            (click)="selectedFilter.set('ALL')"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active-chip]="selectedFilter() === 'OILS_PANTRY'"
+            [attr.aria-pressed]="selectedFilter() === 'OILS_PANTRY'"
+            (click)="selectedFilter.set('OILS_PANTRY')"
+          >
+            Aceites y despensa
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active-chip]="selectedFilter() === 'DRINKS'"
+            [attr.aria-pressed]="selectedFilter() === 'DRINKS'"
+            (click)="selectedFilter.set('DRINKS')"
+          >
+            Bebidas y agua
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active-chip]="selectedFilter() === 'FRESH'"
+            [attr.aria-pressed]="selectedFilter() === 'FRESH'"
+            (click)="selectedFilter.set('FRESH')"
+          >
+            Frescos
+          </button>
+        </div>
+      </div>
+
+      @if (delivery.loadingCatalog() && delivery.catalog().length === 0) {
+      <div class="state-box" role="status">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Cargando productos disponibles...</p>
+      </div>
+      } @else if (delivery.catalogError() && delivery.catalog().length === 0) {
+      <div class="state-box error-box" role="alert">
+        <p>{{ delivery.catalogError() }}</p>
+        <ion-button fill="outline" (click)="loadCatalog()">Intentar de nuevo</ion-button>
+      </div>
+      } @else if (filteredCatalog().length === 0) {
+      <div class="state-box">
+        <ion-icon name="bag-handle-outline"></ion-icon>
+        <p>No encontramos productos con esos filtros.</p>
+        @if (searchTerm() || selectedFilter() !== 'ALL') {
+        <ion-button fill="clear" (click)="searchTerm.set(''); selectedFilter.set('ALL')">Limpiar búsqueda</ion-button>
+        }
+      </div>
+      } @else {
+      <div class="products-grid">
+        @for (item of filteredCatalog(); track item.id; let index = $index) {
+        <article class="product-card">
+          <div>
+            <div class="product-top-row">
+              @if (getProductImageUrl(item); as imageUrl) {
+              <span class="product-image-shell" [class.image-loaded]="isProductImageLoaded(item.product.id)">
+                <span class="product-image-loading" aria-hidden="true">
+                  <ion-icon name="bag-handle-outline"></ion-icon>
+                </span>
+                <img
+                  class="product-image"
+                  [src]="imageUrl"
+                  [alt]="item.product.name"
+                  [attr.loading]="index < 8 ? 'eager' : 'lazy'"
+                  [attr.fetchpriority]="index < 4 ? 'high' : 'auto'"
+                  decoding="async"
+                  (load)="handleProductImageLoaded(item.product.id)"
+                  (error)="handleProductImageError(item.product.id)"
+                />
+              </span>
+              } @else {
+              <span class="product-image-fallback" aria-hidden="true">
+                <ion-icon name="bag-handle-outline"></ion-icon>
+              </span>
+              }
+              <span class="stock-pill" [class.low-stock]="delivery.getAvailableStock(item) <= 3 || item.lowStockAlert">
+                {{ delivery.getAvailableStock(item) }} disponibles
+              </span>
+            </div>
+            <h3 class="product-name">{{ item.product.name }}</h3>
+            <span class="barcode-tag">
+              <ion-icon name="barcode-outline"></ion-icon>
+              {{ item.product.barcode || 'Código no disponible' }}
+            </span>
+          </div>
+          <div class="product-bottom">
+            <div class="product-price-row">
+              <strong class="price-usd">${{ item.product.priceUsd | number: '1.2-2' }}</strong>
+              <span class="unit-label">{{ item.product.measurementUnit || item.product.saleType }}</span>
+            </div>
+            @if (delivery.getItemQuantity(item.product.id) > 0) {
+            <div class="qty-stepper" [attr.aria-label]="'Cantidad de ' + item.product.name">
+              <ion-button
+                fill="clear"
+                size="small"
+                [attr.aria-label]="'Quitar una unidad de ' + item.product.name"
+                (click)="delivery.updateQuantity(item.product.id, -1)"
+              >
+                <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+              </ion-button>
+              <span class="qty-value">{{ delivery.getItemQuantity(item.product.id) }}</span>
+              <ion-button
+                fill="clear"
+                size="small"
+                [disabled]="delivery.getItemQuantity(item.product.id) >= delivery.getAvailableStock(item)"
+                [attr.aria-label]="'Agregar una unidad de ' + item.product.name"
+                (click)="delivery.addToCart(item)"
+              >
+                <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+              </ion-button>
+            </div>
+            } @else {
+            <ion-button class="add-button" expand="block" (click)="delivery.addToCart(item)">
+              <ion-icon slot="start" name="add-outline"></ion-icon> Agregar al carrito
+            </ion-button>
+            }
+          </div>
+        </article>
+        }
+      </div>
+      }
+    </section>
+  </main>
+
+  @if (delivery.totalItemsCount() > 0) {
+  <aside class="floating-cart-bar" aria-label="Resumen del carrito">
+    <div class="floating-info">
+      <span class="floating-count"
+        >{{ delivery.totalItemsCount() }} {{ delivery.totalItemsCount() === 1 ? 'producto' : 'productos' }}</span
+      >
+      <strong class="floating-total">${{ delivery.subtotalUsd() | number: '1.2-2' }}</strong>
+    </div>
+    <ion-button class="checkout-button" (click)="isCartOpen.set(true)">
+      Ir al carrito <ion-icon slot="end" name="bag-handle-outline"></ion-icon>
+    </ion-button>
+  </aside>
+  }
+
+  <ion-modal
+    class="image-viewer-modal"
+    [isOpen]="selectedStoreImage() !== null"
+    [backdropDismiss]="true"
+    (didDismiss)="closeStoreImage()"
+    aria-labelledby="image-viewer-title"
+  >
+    <ng-template>
+      @if (selectedStoreImage(); as image) {
+      <section class="image-viewer">
+        <header class="image-viewer-header">
+          <div>
+            <span class="eyebrow">Galería de sucursal</span>
+            <h2 id="image-viewer-title">{{ image.title }}</h2>
+          </div>
+          <ion-button
+            fill="clear"
+            class="image-viewer-close"
+            aria-label="Cerrar imagen ampliada"
+            (click)="closeStoreImage()"
+          >
+            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+          </ion-button>
+        </header>
+        <figure class="image-viewer-figure">
+          <img class="viewer-image" [src]="image.src" [alt]="image.alt" />
+        </figure>
+      </section>
+      }
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal
+    [isOpen]="isCartOpen()"
+    [backdropDismiss]="!isSubmitting()"
+    [canDismiss]="!isSubmitting()"
+    (didDismiss)="isCartOpen.set(false)"
+    aria-labelledby="checkout-title"
+  >
+    <ng-template>
+      <section class="checkout-modal">
+        <header class="modal-header">
+          <div>
+            <span class="eyebrow">Un último paso</span>
+            <h2 id="checkout-title">Tu pedido</h2>
+            <p>Completa tus datos para reservar los productos.</p>
+          </div>
+          <ion-button
+            fill="clear"
+            aria-label="Cerrar carrito"
+            [disabled]="isSubmitting()"
+            (click)="isCartOpen.set(false)"
+          >
+            <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+          </ion-button>
+        </header>
+
+        <div class="modal-body">
+          <div class="cart-list">
+            @for (item of delivery.cartItems(); track item.productId) {
+            <div class="cart-row">
+              <div class="cart-product">
+                <h3>{{ item.name }}</h3>
+                <span>{{ item.quantity }} × ${{ item.priceUsd | number: '1.2-2' }}</span>
+              </div>
+              <div class="cart-row-controls">
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  [attr.aria-label]="'Quitar una unidad de ' + item.name"
+                  (click)="delivery.updateQuantity(item.productId, -1)"
+                >
+                  <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+                </ion-button>
+                <strong>{{ item.quantity }}</strong>
+                <ion-button
+                  fill="clear"
+                  size="small"
+                  [disabled]="item.quantity >= item.maxAvailable"
+                  [attr.aria-label]="'Agregar una unidad de ' + item.name"
+                  (click)="delivery.updateQuantity(item.productId, 1)"
+                >
+                  <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+                </ion-button>
+                <ion-button
+                  fill="clear"
+                  color="danger"
+                  size="small"
+                  [attr.aria-label]="'Eliminar ' + item.name"
+                  (click)="delivery.updateQuantity(item.productId, -item.quantity)"
+                >
+                  <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+                </ion-button>
+              </div>
+            </div>
+            }
+          </div>
+
+          <div class="subtotal-banner">
+            <span>Subtotal estimado en USD</span>
+            <strong>${{ delivery.subtotalUsd() | number: '1.2-2' }}</strong>
+          </div>
+          <p class="exchange-note">El total en bolívares se confirma al registrar el pedido.</p>
+
+          <form class="form-grid" (ngSubmit)="confirmOrder()">
+            <ion-input
+              label="Cédula"
+              labelPlacement="stacked"
+              type="text"
+              inputmode="numeric"
+              name="cedula"
+              autocomplete="off"
+              placeholder="Ej. 26307415"
+              [(ngModel)]="cedula"
+            ></ion-input>
+            <ion-input
+              label="Nombre y apellido"
+              labelPlacement="stacked"
+              type="text"
+              name="customerName"
+              autocomplete="name"
+              placeholder="Como aparece en tu cédula"
+              [(ngModel)]="customerName"
+            ></ion-input>
+            <ion-input
+              label="Teléfono"
+              labelPlacement="stacked"
+              type="tel"
+              name="phone"
+              autocomplete="tel"
+              placeholder="+58 412 123 4567"
+              [(ngModel)]="phone"
+            ></ion-input>
+            <ion-textarea
+              label="Dirección de entrega"
+              labelPlacement="stacked"
+              name="deliveryAddress"
+              autocomplete="street-address"
+              placeholder="Avenida, edificio, piso, apartamento y referencias"
+              [autoGrow]="true"
+              [(ngModel)]="deliveryAddress"
+            ></ion-textarea>
+            <div class="gps-row">
+              <ion-input
+                label="Ubicación en Google Maps (opcional)"
+                labelPlacement="stacked"
+                type="url"
+                name="locationUrl"
+                placeholder="https://maps.google.com/?q=..."
+                [(ngModel)]="locationUrl"
+              ></ion-input>
+              <ion-button
+                class="gps-button"
+                fill="outline"
+                aria-label="Capturar ubicación GPS"
+                [disabled]="locatingGps()"
+                (click)="captureLocation()"
+              >
+                @if (locatingGps()) {
+                <ion-spinner name="crescent"></ion-spinner>
+                } @else {
+                <ion-icon slot="icon-only" name="location-outline"></ion-icon>
+                }
+              </ion-button>
+            </div>
+            <ion-textarea
+              label="Notas para la entrega (opcional)"
+              labelPlacement="stacked"
+              name="notes"
+              placeholder="Indicaciones para encontrar tu dirección"
+              [autoGrow]="true"
+              [(ngModel)]="notes"
+            ></ion-textarea>
+          </form>
+        </div>
+
+        <footer class="modal-footer">
+          <ion-button
+            class="submit-button"
+            expand="block"
+            [disabled]="isSubmitting() || delivery.totalItemsCount() === 0"
+            (click)="confirmOrder()"
+          >
+            @if (isSubmitting()) {
+            <ion-spinner name="crescent"></ion-spinner><span>Enviando pedido...</span>
+            } @else {
+            <span>Confirmar y reservar</span><ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
+            }
+          </ion-button>
+          <span class="secure-note"
+            ><ion-icon name="shield-checkmark-outline"></ion-icon> Tus datos se usan solo para gestionar esta
+            entrega.</span
+          >
+        </footer>
+      </section>
+    </ng-template>
+  </ion-modal>
 </ion-content>
