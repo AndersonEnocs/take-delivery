@@ -374,13 +374,18 @@ export class HomePage implements OnInit {
     this.paymentReceipt.set(null);
   }
 
-  getWhatsAppLink(): string {
-    const order = this.pendingPaymentOrder();
-    return order
-      ? `https://wa.me/${this.mobilePayment.whatsappNumber}?text=${encodeURIComponent(
-          this.getWhatsAppPaymentMessage(order, this.paymentReference.trim()),
-        )}`
-      : `https://wa.me/${this.mobilePayment.whatsappNumber}`;
+  getWhatsAppLink(
+    order: CreatedDeliveryOrderData | null = this.pendingPaymentOrder(),
+    reference: string = this.paymentReference.trim(),
+  ): string {
+    const message = order ? this.getWhatsAppPaymentMessage(order, reference) : '';
+    const webLink = `https://wa.me/${this.mobilePayment.whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+    if (!/android/i.test(navigator.userAgent)) return webLink;
+
+    return `intent://send?phone=${this.mobilePayment.whatsappNumber}&text=${encodeURIComponent(
+      message,
+    )}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(webLink)};end`;
   }
 
   getStatusLabel(status: string): string {
@@ -414,9 +419,13 @@ export class HomePage implements OnInit {
 
   private openWhatsAppChat(order: CreatedDeliveryOrderData, reference: string): void {
     this.whatsappShareStarted.set(true);
-    const url = `https://wa.me/${this.mobilePayment.whatsappNumber}?text=${encodeURIComponent(
-      this.getWhatsAppPaymentMessage(order, reference),
-    )}`;
+    const url = this.getWhatsAppLink(order, reference);
+
+    if (/android/i.test(navigator.userAgent)) {
+      window.location.href = url;
+      return;
+    }
+
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
