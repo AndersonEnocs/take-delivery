@@ -10,12 +10,12 @@
     <ion-buttons slot="end">
       <ion-button
         class="header-cart"
-        aria-label="Abrir carrito"
-        [disabled]="delivery.totalItemsCount() === 0"
+        [attr.aria-label]="pendingPaymentOrder() ? 'Abrir pago pendiente' : 'Abrir carrito'"
+        [disabled]="delivery.totalItemsCount() === 0 && !pendingPaymentOrder()"
         (click)="isCartOpen.set(true)"
       >
         <ion-icon slot="start" name="bag-handle-outline"></ion-icon>
-        <span>Carrito</span>
+        <span>{{ pendingPaymentOrder() ? 'Pago pendiente' : 'Carrito' }}</span>
         @if (delivery.totalItemsCount() > 0) {
         <ion-badge class="cart-count-badge">{{ delivery.totalItemsCount() }}</ion-badge>
         }
@@ -285,7 +285,14 @@
           </div>
           <div class="product-bottom">
             <div class="product-price-row">
-              <strong class="price-usd">${{ item.product.priceUsd | number: '1.2-2' }}</strong>
+              <div class="price-stack">
+                <strong class="price-usd">${{ item.product.priceUsd | number: '1.2-2' }}</strong>
+                @if (item.product.priceVes !== null && item.product.priceVes !== undefined) {
+                <strong class="price-ves">Bs. {{ item.product.priceVes | number: '1.2-2' }}</strong>
+                } @else {
+                <span class="price-ves-unavailable">Bs. no disponible</span>
+                }
+              </div>
               <span class="unit-label">{{ item.product.measurementUnit || item.product.saleType }}</span>
             </div>
             @if (delivery.getItemQuantity(item.product.id) > 0) {
@@ -329,6 +336,11 @@
         >{{ delivery.totalItemsCount() }} {{ delivery.totalItemsCount() === 1 ? 'producto' : 'productos' }}</span
       >
       <strong class="floating-total">${{ delivery.subtotalUsd() | number: '1.2-2' }}</strong>
+      @if (delivery.subtotalVes() !== null) {
+      <strong class="floating-ves">Bs. {{ delivery.subtotalVes() | number: '1.2-2' }}</strong>
+      } @else {
+      <span class="floating-ves-unavailable">Total en Bs. no disponible</span>
+      }
     </div>
     <ion-button class="checkout-button" (click)="isCartOpen.set(true)">
       Ir al carrito <ion-icon slot="end" name="bag-handle-outline"></ion-icon>
@@ -379,14 +391,20 @@
       <section class="checkout-modal">
         <header class="modal-header">
           <div>
+            @if (pendingPaymentOrder()) {
+            <span class="eyebrow">Pedido registrado</span>
+            <h2 id="checkout-title">Completa tu pago</h2>
+            <p>Adjunta la referencia y el comprobante para enviar tu pago móvil.</p>
+            } @else {
             <span class="eyebrow">Un último paso</span>
             <h2 id="checkout-title">Tu pedido</h2>
             <p>Completa tus datos para reservar los productos.</p>
+            }
           </div>
           <ion-button
             fill="clear"
-            aria-label="Cerrar carrito"
-            [disabled]="isSubmitting()"
+            [attr.aria-label]="pendingPaymentOrder() ? 'Cerrar pago pendiente' : 'Cerrar carrito'"
+            [disabled]="isSubmitting() || isSharingPayment()"
             (click)="isCartOpen.set(false)"
           >
             <ion-icon slot="icon-only" name="close-outline"></ion-icon>
@@ -394,12 +412,101 @@
         </header>
 
         <div class="modal-body">
+          @if (pendingPaymentOrder(); as order) {
+          <section class="payment-step" aria-labelledby="payment-step-title">
+            @if (paymentShared()) {
+            <div class="payment-success" role="status">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <h3 id="payment-step-title">Comprobante enviado</h3>
+              <p>
+                Confirmaste que enviaste el comprobante por WhatsApp para el pedido <strong>#{{ order.id }}</strong>.
+                El pago queda pendiente de verificación por nuestro equipo.
+              </p>
+            </div>
+            } @else {
+            <div class="payment-total">
+              <span>Monto exacto a pagar</span>
+              <strong>Bs. {{ order.totalVes | number: '1.2-2' }}</strong>
+              <small>Pedido #{{ order.id }}</small>
+            </div>
+
+            <div class="payment-account-card">
+              <div>
+                <span>Banco</span>
+                <strong>{{ mobilePayment.bank }}</strong>
+              </div>
+              <div>
+                <span>Teléfono de Pago Móvil</span>
+                <strong>{{ mobilePayment.phone }}</strong>
+              </div>
+              <div>
+                <span>Cédula del titular</span>
+                <strong>V-{{ mobilePayment.nationalId }}</strong>
+              </div>
+              <ion-button fill="outline" size="small" (click)="copyPaymentDetails()">
+                <ion-icon slot="start" name="copy-outline"></ion-icon>
+                Copiar datos
+              </ion-button>
+              <a [href]="mobilePayment.bankUrl" target="_blank" rel="noopener noreferrer">
+                Abrir Banco de Venezuela
+              </a>
+            </div>
+
+            <div class="form-grid payment-proof-fields">
+              <ion-input
+                label="Referencia bancaria"
+                labelPlacement="floating"
+                type="text"
+                name="paymentReference"
+                autocomplete="off"
+                placeholder="Ej. 123456"
+                [(ngModel)]="paymentReference"
+              ></ion-input>
+              <label class="receipt-field" for="payment-receipt">
+                <span>Captura del comprobante <strong>(obligatoria)</strong></span>
+                <input
+                  id="payment-receipt"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  aria-describedby="receipt-help"
+                  (change)="handlePaymentReceiptChange($event)"
+                />
+                <small id="receipt-help">JPG, PNG o WebP; máximo 5 MB.</small>
+                @if (paymentReceipt(); as file) {
+                <small class="receipt-filename">{{ file.name }}</small>
+                }
+              </label>
+            </div>
+            @if (whatsappShareStarted()) {
+            <div class="whatsapp-followup">
+              <p>En WhatsApp, adjunta la captura si no se agregó automáticamente y confirma el envío.</p>
+              <a [href]="getWhatsAppLink()" target="_blank" rel="noopener noreferrer">Volver a abrir el chat</a>
+            </div>
+            }
+            <p class="payment-support">
+              ¿Tu pedido tarda o tienes un inconveniente?
+              <a href="tel:+584124906933">Llámanos al {{ mobilePayment.supportPhone }}</a>.
+            </p>
+            }
+          </section>
+          } @else {
           <div class="cart-list">
             @for (item of delivery.cartItems(); track item.productId) {
             <div class="cart-row">
               <div class="cart-product">
                 <h3>{{ item.name }}</h3>
-                <span>{{ item.quantity }} × ${{ item.priceUsd | number: '1.2-2' }}</span>
+                <div class="cart-product-prices">
+                  <span>{{ item.quantity }} × ${{ item.priceUsd | number: '1.2-2' }} = ${{ item.priceUsd * item.quantity | number: '1.2-2' }}</span>
+                  @if (item.priceVes !== null && item.priceVes !== undefined) {
+                  <span class="cart-price-ves">
+                    {{ item.quantity }} × Bs. {{ item.priceVes | number: '1.2-2' }} = Bs.
+                    {{ item.priceVes * item.quantity | number: '1.2-2' }}
+                  </span>
+                  } @else {
+                  <span class="price-ves-unavailable">Precio en Bs. no disponible</span>
+                  }
+                </div>
               </div>
               <div class="cart-row-controls">
                 <ion-button
@@ -435,15 +542,22 @@
           </div>
 
           <div class="subtotal-banner">
-            <span>Subtotal estimado en USD</span>
-            <strong>${{ delivery.subtotalUsd() | number: '1.2-2' }}</strong>
+            <div class="subtotal-values">
+              <span>Subtotal estimado</span>
+              <strong>${{ delivery.subtotalUsd() | number: '1.2-2' }} USD</strong>
+              @if (delivery.subtotalVes() !== null) {
+              <strong class="subtotal-ves">Bs. {{ delivery.subtotalVes() | number: '1.2-2' }}</strong>
+              } @else {
+              <span class="price-ves-unavailable">Total en Bs. no disponible</span>
+              }
+            </div>
           </div>
-          <p class="exchange-note">El total en bolívares se confirma al registrar el pedido.</p>
+          <p class="exchange-note">Los montos en Bs. vienen del catálogo; el total final se confirma al registrar el pedido.</p>
 
           <form class="form-grid" (ngSubmit)="confirmOrder()">
             <ion-input
               label="Cédula"
-              labelPlacement="stacked"
+              labelPlacement="floating"
               type="text"
               inputmode="numeric"
               name="cedula"
@@ -453,7 +567,7 @@
             ></ion-input>
             <ion-input
               label="Nombre y apellido"
-              labelPlacement="stacked"
+              labelPlacement="floating"
               type="text"
               name="customerName"
               autocomplete="name"
@@ -462,7 +576,7 @@
             ></ion-input>
             <ion-input
               label="Teléfono"
-              labelPlacement="stacked"
+              labelPlacement="floating"
               type="tel"
               name="phone"
               autocomplete="tel"
@@ -471,7 +585,7 @@
             ></ion-input>
             <ion-textarea
               label="Dirección de entrega"
-              labelPlacement="stacked"
+              labelPlacement="floating"
               name="deliveryAddress"
               autocomplete="street-address"
               placeholder="Avenida, edificio, piso, apartamento y referencias"
@@ -481,7 +595,7 @@
             <div class="gps-row">
               <ion-input
                 label="Ubicación en Google Maps (opcional)"
-                labelPlacement="stacked"
+                labelPlacement="floating"
                 type="url"
                 name="locationUrl"
                 placeholder="https://maps.google.com/?q=..."
@@ -503,16 +617,94 @@
             </div>
             <ion-textarea
               label="Notas para la entrega (opcional)"
-              labelPlacement="stacked"
+              labelPlacement="floating"
               name="notes"
               placeholder="Indicaciones para encontrar tu dirección"
               [autoGrow]="true"
               [(ngModel)]="notes"
             ></ion-textarea>
+
+            <fieldset class="payment-method-selector">
+              <legend>¿Cómo deseas pagar?</legend>
+              <label class="payment-option" [class.selected]="paymentMethod === 'MOBILE'">
+                <input type="radio" name="paymentMethod" value="MOBILE" [(ngModel)]="paymentMethod" />
+                <span>
+                  <strong>Pago Móvil ahora</strong>
+                  <small>Luego del registro te mostraremos el monto y podrás adjuntar el comprobante.</small>
+                </span>
+              </label>
+              <label class="payment-option" [class.selected]="paymentMethod === 'ON_DELIVERY'">
+                <input type="radio" name="paymentMethod" value="ON_DELIVERY" [(ngModel)]="paymentMethod" />
+                <span>
+                  <strong>Pagar al recibir</strong>
+                  <small>Realiza el pago cuando tu pedido llegue a tu casa o lugar de entrega.</small>
+                </span>
+              </label>
+            </fieldset>
+
+            @if (paymentMethod === 'MOBILE') {
+            <div class="payment-account-card">
+              <div>
+                <span>Banco</span>
+                <strong>{{ mobilePayment.bank }}</strong>
+              </div>
+              <div>
+                <span>Teléfono de Pago Móvil</span>
+                <strong>{{ mobilePayment.phone }}</strong>
+              </div>
+              <div>
+                <span>Cédula del titular</span>
+                <strong>V-{{ mobilePayment.nationalId }}</strong>
+              </div>
+              <p>El monto exacto en bolívares aparecerá después de registrar tu pedido.</p>
+              <ion-button fill="outline" size="small" (click)="copyPaymentDetails()">
+                <ion-icon slot="start" name="copy-outline"></ion-icon>
+                Copiar datos
+              </ion-button>
+              <a [href]="mobilePayment.bankUrl" target="_blank" rel="noopener noreferrer">
+                Abrir Banco de Venezuela
+              </a>
+            </div>
+            }
           </form>
+          <p class="payment-support">
+            ¿Tu pedido tarda o tienes un inconveniente?
+            <a href="tel:+584124906933">Llámanos al {{ mobilePayment.supportPhone }}</a>.
+          </p>
+          }
         </div>
 
         <footer class="modal-footer">
+          @if (pendingPaymentOrder()) {
+          @if (paymentShared()) {
+          <ion-button class="submit-button" expand="block" (click)="finishPayment()">
+            Volver a la tienda <ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
+          </ion-button>
+          } @else if (whatsappShareStarted()) {
+          <ion-button
+            class="submit-button"
+            expand="block"
+            [disabled]="isSharingPayment()"
+            (click)="confirmWhatsAppPaymentSent()"
+          >
+            Ya envié el comprobante
+          </ion-button>
+          } @else {
+          <ion-button
+            class="submit-button"
+            expand="block"
+            [disabled]="isSharingPayment() || !paymentReference.trim() || !paymentReceipt()"
+            (click)="sharePaymentProof()"
+          >
+            @if (isSharingPayment()) {
+            <ion-spinner name="crescent"></ion-spinner><span>Abriendo WhatsApp...</span>
+            } @else {
+            <span>Compartir comprobante por WhatsApp</span>
+            <ion-icon slot="end" name="logo-whatsapp"></ion-icon>
+            }
+          </ion-button>
+          }
+          } @else {
           <ion-button
             class="submit-button"
             expand="block"
@@ -521,10 +713,14 @@
           >
             @if (isSubmitting()) {
             <ion-spinner name="crescent"></ion-spinner><span>Enviando pedido...</span>
+            } @else if (paymentMethod === 'MOBILE') {
+            <span>Registrar pedido y continuar al pago</span>
+            <ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
             } @else {
-            <span>Confirmar y reservar</span><ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
+            <span>Solicitar y pagar al recibir</span><ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
             }
           </ion-button>
+          }
           <span class="secure-note"
             ><ion-icon name="shield-checkmark-outline"></ion-icon> Tus datos se usan solo para gestionar esta
             entrega.</span

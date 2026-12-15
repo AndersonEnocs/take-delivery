@@ -3,6 +3,7 @@ export interface CatalogProductInfo {
   name: string;
   barcode: string;
   priceUsd: number;
+  priceVes?: number | null;
   saleType: string;
   measurementUnit: string;
   imageUrl?: string | null;
@@ -29,6 +30,7 @@ export interface CartItem {
   name: string;
   barcode: string;
   priceUsd: number;
+  priceVes?: number | null;
   unit: string;
   quantity: number;
   maxAvailable: number;

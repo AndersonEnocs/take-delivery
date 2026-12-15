@@ -36,6 +36,18 @@ export class DeliveryService {
         .toFixed(2),
     ),
   );
+  readonly subtotalVes = computed<number | null>(() => {
+    const items = this.cartItems();
+    if (!items.length) return null;
+
+    let subtotal = 0;
+    for (const item of items) {
+      if (typeof item.priceVes !== 'number' || !Number.isFinite(item.priceVes)) return null;
+      subtotal += item.priceVes * item.quantity;
+    }
+
+    return Number(subtotal.toFixed(2));
+  });
 
   getAvailableStock(item: CatalogStockItem): number {
     return Math.max(0, (item.quantity ?? 0) - (item.reserved ?? 0));
@@ -80,6 +92,7 @@ export class DeliveryService {
         name: stockItem.product.name,
         barcode: stockItem.product.barcode,
         priceUsd: stockItem.product.priceUsd,
+        priceVes: stockItem.product.priceVes,
         unit: stockItem.product.measurementUnit || stockItem.product.saleType || 'UNIT',
         quantity: 1,
         maxAvailable: available,

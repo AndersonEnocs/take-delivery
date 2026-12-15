@@ -959,13 +959,21 @@ ion-searchbar {
   --background: rgba(9, 12, 28, 0.48);
   --border-radius: 10px;
   --highlight-color-focused: #60a5fa;
+  --placeholder-color: #b7c5dc;
+  --placeholder-opacity: 0.9;
   --padding-bottom: 11px;
-  --padding-end: 12px;
-  --padding-start: 12px;
+  --padding-end: 14px;
+  --padding-start: 14px;
   --padding-top: 11px;
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
   color: #f1f5f9;
+}
+
+.form-grid ion-input:focus-within,
+.form-grid ion-textarea:focus-within {
+  border-color: rgba(96, 165, 250, 0.75);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.12);
 }
 
 .gps-row {
