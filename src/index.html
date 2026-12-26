@@ -1,21 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="es-VE">
   <head>
     <meta charset="utf-8" />
-    <title>Ionic App</title>
+    <title>TAKE MARKET | Mercado en línea y delivery en Miranda</title>
+    <meta
+      name="description"
+      content="Compra en línea en TAKE MARKET Miranda. Encuentra productos de supermercado, arma tu pedido y recibe tu mercado a domicilio. Rápido, fácil y confiable."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
 
     <base href="/" />
+    <link rel="canonical" href="https://take-market.web.app/" />
     <link rel="preconnect" href="https://images.openfoodfacts.org" crossorigin />
 
     <meta name="color-scheme" content="light dark" />
-    <meta
-      name="viewport"
-      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
 
-    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <meta name="theme-color" content="#07101f" />
+    <link rel="icon" type="image/svg+xml" href="assets/icon/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/brand/take-market-logo.jpg" />
+
+    <meta property="og:locale" content="es_VE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TAKE MARKET" />
+    <meta property="og:title" content="TAKE MARKET | Mercado en línea y delivery en Miranda" />
+    <meta
+      property="og:description"
+      content="Compra en línea en TAKE MARKET Miranda. Encuentra productos de supermercado y recibe tu mercado a domicilio."
+    />
+    <meta property="og:url" content="https://take-market.web.app/" />
+    <meta property="og:image" content="https://take-market.web.app/assets/brand/take-market-logo.jpg" />
+    <meta property="og:image:alt" content="Logo de TAKE MARKET con su carrito de compras amarillo" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="TAKE MARKET | Mercado en línea y delivery en Miranda" />
+    <meta
+      name="twitter:description"
+      content="Compra en línea en TAKE MARKET Miranda. Encuentra productos de supermercado y recibe tu mercado a domicilio."
+    />
+    <meta name="twitter:image" content="https://take-market.web.app/assets/brand/take-market-logo.jpg" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://take-market.web.app/#website",
+            "url": "https://take-market.web.app/",
+            "name": "TAKE MARKET",
+            "inLanguage": "es-VE",
+            "publisher": { "@id": "https://take-market.web.app/#store" }
+          },
+          {
+            "@type": "GroceryStore",
+            "@id": "https://take-market.web.app/#store",
+            "name": "TAKE MARKET",
+            "url": "https://take-market.web.app/",
+            "description": "Mercado en línea y servicio de compras a domicilio de TAKE MARKET Miranda.",
+            "image": "https://take-market.web.app/assets/brand/take-market-delivery-illustration.jpeg",
+            "logo": "https://take-market.web.app/assets/brand/take-market-logo.jpg",
+            "telephone": "+584124906933",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Miranda Plaza Bolívar, al lado de la funeraria",
+              "addressLocality": "Miranda",
+              "addressCountry": "VE"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": 10.1510548,
+              "longitude": -68.3895303
+            },
+            "hasMap": "https://maps.app.goo.gl/VFyrPwdYhDcQ79MT9",
+            "areaServed": "Miranda, Venezuela"
+          }
+        ]
+      }
+    </script>
 
     <!-- add to homescreen for ios -->
     <meta name="mobile-web-app-capable" content="yes" />
@@ -23,6 +87,6 @@
   </head>
 
   <body>
-    <app-root></app-root>
+    <app-root ngSkipHydration></app-root>
   </body>
 </html>

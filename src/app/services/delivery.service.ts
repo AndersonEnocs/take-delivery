@@ -17,7 +17,7 @@ export class DeliveryService {
   private readonly baseUrl = environment.apiBaseUrl;
 
   private readonly _catalog = signal<CatalogStockItem[]>([]);
-  private readonly _loadingCatalog = signal(false);
+  private readonly _loadingCatalog = signal(true);
   private readonly _catalogError = signal<string | null>(null);
   private readonly _cart = signal<Map<string, CartItem>>(new Map());
   private readonly _lastOrder = signal<CreateDeliveryOrderResponse['data'] | null>(null);

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   IonBadge,
@@ -41,11 +41,7 @@ import {
 import { finalize } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import {
-  CatalogStockItem,
-  CreateDeliveryOrderPayload,
-  CreatedDeliveryOrderData,
-} from '../models/delivery.models';
+import { CatalogStockItem, CreateDeliveryOrderPayload, CreatedDeliveryOrderData } from '../models/delivery.models';
 import { DeliveryService } from '../services/delivery.service';
 
 type CatalogFilter = 'ALL' | 'OILS_PANTRY' | 'DRINKS' | 'FRESH';
@@ -85,6 +81,7 @@ interface StoreGalleryImage {
 })
 export class HomePage implements OnInit {
   readonly delivery = inject(DeliveryService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly toastCtrl = inject(ToastController);
   private readonly failedProductImages = signal<ReadonlySet<string>>(new Set());
   private readonly loadedProductImages = signal<ReadonlySet<string>>(new Set());
@@ -167,7 +164,7 @@ export class HomePage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadCatalog();
+    if (this.isBrowser) this.loadCatalog();
   }
 
   loadCatalog(): void {

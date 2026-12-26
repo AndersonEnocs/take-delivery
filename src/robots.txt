@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://take-market.web.app/sitemap.xml

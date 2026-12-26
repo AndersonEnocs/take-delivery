@@ -1,7 +1,13 @@
 <ion-header class="app-header">
   <ion-toolbar>
     <div class="brand-header" slot="start">
-      <img class="brand-logo" src="assets/brand/take-market-logo.jpg" width="688" height="715" alt="" />
+      <img
+        class="brand-logo"
+        src="assets/brand/take-market-logo.jpg"
+        width="688"
+        height="715"
+        alt="Logo de TAKE MARKET"
+      />
       <span>
         <span class="brand-title">{{ storeName }}</span>
         <span class="brand-subtitle">{{ branchName }}</span>
@@ -36,7 +42,9 @@
         <span class="hero-pill"
           ><ion-icon name="sparkles-outline"></ion-icon> Tu mercado, rápido, fácil y confiable</span
         >
-        <h1 id="hero-title" class="hero-title">Tu mercado favorito,<br /><span>ahora hasta tu casa.</span></h1>
+        <h1 id="hero-title" class="hero-title">
+          TAKE MARKET: tu mercado favorito,<br /><span>ahora hasta tu casa.</span>
+        </h1>
         <p class="hero-description">
           Haz tu compra en {{ storeName }} sin salir de casa. Explora la vitrina, arma tu pedido y recibe atención
           directa de nuestra sucursal en Miranda.
@@ -419,8 +427,8 @@
               <ion-icon name="checkmark-circle-outline"></ion-icon>
               <h3 id="payment-step-title">Comprobante enviado</h3>
               <p>
-                Confirmaste que enviaste el comprobante por WhatsApp para el pedido <strong>#{{ order.id }}</strong>.
-                El pago queda pendiente de verificación por nuestro equipo.
+                Confirmaste que enviaste el comprobante por WhatsApp para el pedido <strong>#{{ order.id }}</strong>. El
+                pago queda pendiente de verificación por nuestro equipo.
               </p>
             </div>
             } @else {
@@ -447,9 +455,7 @@
                 <ion-icon slot="start" name="copy-outline"></ion-icon>
                 Copiar datos
               </ion-button>
-              <a [href]="mobilePayment.bankUrl" target="_blank" rel="noopener noreferrer">
-                Abrir Banco de Venezuela
-              </a>
+              <a [href]="mobilePayment.bankUrl" target="_blank" rel="noopener noreferrer"> Abrir Banco de Venezuela </a>
             </div>
 
             <div class="form-grid payment-proof-fields">
@@ -479,9 +485,7 @@
             </div>
             @if (whatsappShareStarted()) {
             <div class="whatsapp-followup">
-              <p>
-                Se abrió el chat directo de Take. Adjunta la imagen desde Galería o Archivos y confirma el envío.
-              </p>
+              <p>Se abrió el chat directo de Take. Adjunta la imagen desde Galería o Archivos y confirma el envío.</p>
               <a [href]="getWhatsAppLink()" target="_blank" rel="noopener noreferrer">Volver a abrir el chat</a>
             </div>
             }
@@ -498,11 +502,14 @@
               <div class="cart-product">
                 <h3>{{ item.name }}</h3>
                 <div class="cart-product-prices">
-                  <span>{{ item.quantity }} × ${{ item.priceUsd | number: '1.2-2' }} = ${{ item.priceUsd * item.quantity | number: '1.2-2' }}</span>
+                  <span
+                    >{{ item.quantity }} × ${{ item.priceUsd | number: '1.2-2' }} = ${{ item.priceUsd * item.quantity |
+                    number: '1.2-2' }}</span
+                  >
                   @if (item.priceVes !== null && item.priceVes !== undefined) {
                   <span class="cart-price-ves">
-                    {{ item.quantity }} × Bs. {{ item.priceVes | number: '1.2-2' }} = Bs.
-                    {{ item.priceVes * item.quantity | number: '1.2-2' }}
+                    {{ item.quantity }} × Bs. {{ item.priceVes | number: '1.2-2' }} = Bs. {{ item.priceVes *
+                    item.quantity | number: '1.2-2' }}
                   </span>
                   } @else {
                   <span class="price-ves-unavailable">Precio en Bs. no disponible</span>
@@ -553,7 +560,9 @@
               }
             </div>
           </div>
-          <p class="exchange-note">Los montos en Bs. vienen del catálogo; el total final se confirma al registrar el pedido.</p>
+          <p class="exchange-note">
+            Los montos en Bs. vienen del catálogo; el total final se confirma al registrar el pedido.
+          </p>
 
           <form class="form-grid" (ngSubmit)="confirmOrder()">
             <ion-input
@@ -662,9 +671,7 @@
                 <ion-icon slot="start" name="copy-outline"></ion-icon>
                 Copiar datos
               </ion-button>
-              <a [href]="mobilePayment.bankUrl" target="_blank" rel="noopener noreferrer">
-                Abrir Banco de Venezuela
-              </a>
+              <a [href]="mobilePayment.bankUrl" target="_blank" rel="noopener noreferrer"> Abrir Banco de Venezuela </a>
             </div>
             }
           </form>
@@ -676,8 +683,7 @@
         </div>
 
         <footer class="modal-footer">
-          @if (pendingPaymentOrder()) {
-          @if (paymentShared()) {
+          @if (pendingPaymentOrder()) { @if (paymentShared()) {
           <ion-button class="submit-button" expand="block" (click)="finishPayment()">
             Volver a la tienda <ion-icon slot="end" name="checkmark-circle-outline"></ion-icon>
           </ion-button>
@@ -704,8 +710,7 @@
             <ion-icon slot="end" name="logo-whatsapp"></ion-icon>
             }
           </ion-button>
-          }
-          } @else {
+          } } @else {
           <ion-button
             class="submit-button"
             expand="block"
